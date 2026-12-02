@@ -45,6 +45,7 @@ public class Trap : MonoBehaviour
             mapManager.ApplySpeedModifier(slowMultiplier, slowDuration);
 
         Animator playerAnimator = other.GetComponentInParent<Animator>();
+        AudioManager.Instance.PlaySFX("TripSFX");
         if (playerAnimator != null)
         {
             playerAnimator.SetTrigger("TrapHit");

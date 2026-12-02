@@ -159,6 +159,7 @@ public class CharacterMovement : MonoBehaviour
         // Poll inputs in Update() to avoid missing quick presses/releases
         if (jumpAction.WasPressedThisFrame())
         {
+            AudioManager.Instance.PlaySFX("JumpSFX");
             jumpBufferTimer = jumpBufferTime;
         }
 
@@ -204,11 +205,9 @@ public class CharacterMovement : MonoBehaviour
         Vector2 velocity = body.linearVelocity;
         float horizontalInput = moveAction.ReadValue<Vector2>().x;
 
-        // Centering X position logic
         float positionError = idealWorldX - transform.position.x;
         float centeringCorrection = positionError * centeringSpeed;
 
-        // 1. Trigger buffered jump if grounded or within coyote time
         if (jumpBufferTimer > 0f && (isGrounded || coyoteTimer > 0f))
         {
             jumpBufferTimer = 0f;

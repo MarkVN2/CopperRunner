@@ -30,15 +30,23 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  inventoryTexture: {fileID: 6515230996039539060, guid: 9e46a26096db4f54bbf861628cdeb0ee, type: 3}
+  inventoryTexture: {fileID: -1613276233366846220, guid: 92bd1deb91ee23249a57acf5a2b494cd, type: 3}
   rarity: 2
   maxRank: 2
   price: 10
   upgradesActions:
   - rid: 2310000000000000001
+  - rid: 5789677550649475180
+  - rid: 5789677550649475195
   references:
     version: 2
     RefIds:
     - rid: 2310000000000000001
       type: {class: MoreCapacityAction, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 5789677550649475180
+      type: {class: ExtraLifeAction, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 5789677550649475195
+      type: {class: ActivateBagAnimationsAction, ns: , asm: Assembly-CSharp}
       data: 

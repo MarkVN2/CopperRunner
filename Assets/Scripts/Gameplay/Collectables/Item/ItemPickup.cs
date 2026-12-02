@@ -27,7 +27,7 @@ public class ItemPickup : MonoBehaviour
             return;
 
         collected = true;
-        AudioManager.Instance.PlaySFX("CollectCopper");
+        AudioManager.Instance.PlaySFX("CollectItemSFX");
         player.AddItem(itemData);
         Destroy(gameObject);
     }

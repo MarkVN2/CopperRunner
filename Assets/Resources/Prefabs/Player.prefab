@@ -186,8 +186,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Player
   moveSpeed: 5
   jumpForce: 7
+  animator: {fileID: 7630498675910268778}
   endRunMenu: {fileID: 0}
   carryingCapacity: 20
+  maxItemsCarry: 1
 --- !u!114 &6805603708584706767
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -205,7 +207,12 @@ MonoBehaviour:
   airControl: 0.5
   centeringSpeed: 0.25
   maxAirSpeedOffset: 3
+  jumpHeightMultiplier: 1.15
   variableJumpHeightMultiplier: 0.5
+  coyoteTime: 0.12
+  jumpBufferTime: 0.12
+  apexGravityMultiplier: 0.6
+  apexVelocityThreshold: 1.5
   fastDownSpeed: 7
   slamLockHorizontalAirControl: 1
   animator: {fileID: 0}

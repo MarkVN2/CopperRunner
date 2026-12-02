@@ -17,6 +17,20 @@ public class Player : Actor
     private InputAction useItemAction;
 
     [SerializeField]
+    private Animator animator;
+    private bool hasBag = false;
+
+    public bool HasBag
+    {
+        get => hasBag;
+        set
+        {
+            hasBag = value;
+            animator.SetBool("hasBag", hasBag);
+        }
+    }
+
+    [SerializeField]
     private EndRunMenu endRunMenu;
     private bool cheatDeath;
     private UpgradeData cheatDeathSource;
@@ -193,6 +207,8 @@ public class Player : Actor
         if (isDead || items.Count == 0)
             return;
 
+        AudioManager.Instance.PlaySFX("UseItemSFX");
+
         ItemData item = items[0];
         items.RemoveAt(0);
         ItemsChanged?.Invoke(items);
@@ -237,6 +253,7 @@ public class Player : Actor
         }
         endRunMenu.gameObject.SetActive(true);
         AudioManager.Instance.FadeOutMusic(3);
+        AudioManager.Instance.PlaySFX("GameOverSFX");
 
         if (endRunMenu != null)
             endRunMenu.Show();

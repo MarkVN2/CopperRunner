@@ -22,9 +22,6 @@ public class UpgradeShopMenu : MonoBehaviour
     private Transform horde;
 
     [SerializeField]
-    private MapManager mapManager;
-
-    [SerializeField]
     private GameObject menu;
 
     [SerializeField]
@@ -38,6 +35,9 @@ public class UpgradeShopMenu : MonoBehaviour
 
     [SerializeField]
     private List<TMP_Text> offerDescriptions = new List<TMP_Text>();
+
+    [SerializeField]
+    private TMP_Text copperAmount;
 
     [SerializeField]
     private Button closeButton;
@@ -70,7 +70,6 @@ public class UpgradeShopMenu : MonoBehaviour
     public bool IsOpen => isOpen;
     private float nextCheckpointTimeBonus;
     private float defaultFixedDeltaTime;
-    private Transform activeShopSection;
 
     private void Awake()
     {
@@ -81,8 +80,6 @@ public class UpgradeShopMenu : MonoBehaviour
             shop = FindFirstObjectByType<UpgradeShop>();
         if (player == null)
             player = FindFirstObjectByType<Player>();
-        if (mapManager == null)
-            mapManager = FindFirstObjectByType<MapManager>();
         if (horde == null)
         {
             HordeFollower hordeFollower = FindFirstObjectByType<HordeFollower>();
@@ -117,7 +114,6 @@ public class UpgradeShopMenu : MonoBehaviour
             return;
 
         isOpen = false;
-        activeShopSection = null;
         if (menu != null)
             menu.SetActive(false);
         PauseMenu.SetGameTimeScale(1f, defaultFixedDeltaTime);
@@ -143,7 +139,6 @@ public class UpgradeShopMenu : MonoBehaviour
             return;
         }
 
-        UpdateShopTimeScale();
         UpdateTimerDisplay();
     }
 
@@ -162,6 +157,10 @@ public class UpgradeShopMenu : MonoBehaviour
             Debug.LogWarning("[UpgradeShopMenu] Shop or player is not assigned.", this);
             return;
         }
+        copperAmount.text =
+            player.GetCoinAmount().ToString()
+            + "/"
+            + Mathf.FloorToInt(player.CopperCarryingCapacity).ToString();
 
         shop.RefreshOffers(player);
         if (menu != null)
@@ -177,10 +176,9 @@ public class UpgradeShopMenu : MonoBehaviour
 
         remainingTime = calculatedDuration + nextCheckpointTimeBonus;
         nextCheckpointTimeBonus = 0f;
-        activeShopSection = shopSection;
         isOpen = true;
         UpdateTimerDisplay();
-        UpdateShopTimeScale();
+        PauseMenu.SetGameTimeScale(0f, defaultFixedDeltaTime);
     }
 
     private float GetHorizontalDistanceFromHorde()
@@ -204,29 +202,6 @@ public class UpgradeShopMenu : MonoBehaviour
         return 0f;
     }
 
-    private void UpdateShopTimeScale()
-    {
-        float targetScale = Mathf.Clamp(remainingTime / 10f, 0.1f, 0.6f);
-        if (activeShopSection != null && mapManager != null && mapManager.CurrentSpeed > 0f)
-        {
-            float sectionExitX = activeShopSection.position.x - mapManager.SectionLength * 0.5f;
-            Collider2D playerCollider = player.GetComponent<Collider2D>();
-            float playerLeftEdgeX =
-                playerCollider != null ? playerCollider.bounds.min.x : player.transform.position.x;
-            float safetyDistance = mapManager.CurrentSpeed * defaultFixedDeltaTime * 0.6f;
-            float remainingSectionDistance = Mathf.Max(
-                0f,
-                playerLeftEdgeX - sectionExitX - safetyDistance
-            );
-            targetScale =
-                remainingSectionDistance
-                / (mapManager.CurrentSpeed * Mathf.Max(remainingTime, 0.001f));
-        }
-
-        float timeScale = Mathf.Clamp(targetScale, 0f, 0.6f);
-        PauseMenu.SetGameTimeScale(timeScale, defaultFixedDeltaTime * timeScale);
-    }
-
     public void AddTimeToNextCheckpoint(float seconds)
     {
         if (seconds <= 0f)
@@ -247,7 +222,6 @@ public class UpgradeShopMenu : MonoBehaviour
             return;
 
         isOpen = false;
-        activeShopSection = null;
 
         if (menu != null)
             menu.SetActive(false);
@@ -300,7 +274,7 @@ public class UpgradeShopMenu : MonoBehaviour
                 .onClick.AddListener(
                     delegate
                     {
-                        AudioManager.Instance.PlaySFX("UpgradeSound");
+                        AudioManager.Instance.PlaySFX("UpgradeSFX");
                         PurchaseOffer(index);
                     }
                 );

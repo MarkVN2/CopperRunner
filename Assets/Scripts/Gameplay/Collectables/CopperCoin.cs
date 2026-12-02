@@ -35,7 +35,7 @@ public class CopperCoin : MonoBehaviour
             return;
 
         collected = true;
-        AudioManager.Instance.PlaySFX("CollectCopper");
+        AudioManager.Instance.PlaySFX("CollectItemSFX");
         player.AddCoin(value);
         gameObject.SetActive(false);
     }

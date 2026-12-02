@@ -1,8 +1,15 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class HordeProximityIndicator : MonoBehaviour
 {
+    private enum AlertDisplayMode
+    {
+        Text,
+        Sprites,
+    }
+
     [SerializeField]
     private Player player;
 
@@ -39,8 +46,24 @@ public class HordeProximityIndicator : MonoBehaviour
     [Min(0f)]
     private float catchUpWarningHoldTime = 1f;
 
+    [Header("Display")]
+    [SerializeField]
+    private AlertDisplayMode displayMode;
+
     [SerializeField]
     private TMP_Text alertText;
+
+    [SerializeField]
+    private Image alertImage;
+
+    [SerializeField]
+    private Sprite warningSprite;
+
+    [SerializeField]
+    private Sprite dangerSprite;
+
+    [SerializeField]
+    private Sprite criticalSprite;
 
     private float previousGap;
     private bool hasPreviousGap;
@@ -57,17 +80,31 @@ public class HordeProximityIndicator : MonoBehaviour
         if (horde == null)
             horde = FindFirstObjectByType<HordeFollower>();
 
-        if (alertText == null)
+        if (
+            (displayMode == AlertDisplayMode.Text && alertText == null)
+            || (
+                displayMode == AlertDisplayMode.Sprites
+                && (
+                    alertImage == null
+                    || warningSprite == null
+                    || dangerSprite == null
+                    || criticalSprite == null
+                )
+            )
+        )
         {
             Debug.LogError(
-                "[HordeProximityIndicator] Assign the Horde Alert text object in the Inspector.",
+                "[HordeProximityIndicator] Assign the UI component and all sprites required by the selected display mode.",
                 this
             );
             enabled = false;
             return;
         }
 
-        alertText.gameObject.SetActive(false);
+        if (alertText != null)
+            alertText.gameObject.SetActive(false);
+        if (alertImage != null)
+            alertImage.gameObject.SetActive(false);
 
         if (player != null && horde != null)
         {
@@ -85,7 +122,7 @@ public class HordeProximityIndicator : MonoBehaviour
 
     private void Update()
     {
-        if (player == null || horde == null || alertText == null)
+        if (player == null || horde == null)
             return;
 
         float currentGap = GetHorizontalGap();
@@ -119,9 +156,17 @@ public class HordeProximityIndicator : MonoBehaviour
             return;
 
         displayedLevel = level;
-        alertText.text = new string('!', level);
-        alertText.color = GetAlertColor(level);
-        alertText.gameObject.SetActive(level > 0);
+        if (displayMode == AlertDisplayMode.Text)
+        {
+            alertText.text = new string('!', level);
+            alertText.color = GetAlertColor(level);
+            alertText.gameObject.SetActive(level > 0);
+        }
+        else
+        {
+            alertImage.sprite = GetAlertSprite(level);
+            alertImage.gameObject.SetActive(level > 0);
+        }
     }
 
     private void UpdateDistanceLevel(float distance)
@@ -181,6 +226,21 @@ public class HordeProximityIndicator : MonoBehaviour
                 return new Color(1f, 0.2f, 0.2f);
             default:
                 return Color.white;
+        }
+    }
+
+    private Sprite GetAlertSprite(int level)
+    {
+        switch (level)
+        {
+            case 1:
+                return warningSprite;
+            case 2:
+                return dangerSprite;
+            case 3:
+                return criticalSprite;
+            default:
+                return null;
         }
     }
 

@@ -18,6 +18,9 @@ public class EndRunMenu : MonoBehaviour
     private TMP_Text coinsText;
 
     [SerializeField]
+    private TMP_Text distanceText;
+
+    [SerializeField]
     private Button restartButton;
 
     [SerializeField]
@@ -48,6 +51,8 @@ public class EndRunMenu : MonoBehaviour
 
     public void Show()
     {
+        Time.timeScale = 0f;
+
         if (isShown)
             return;
 
@@ -67,6 +72,8 @@ public class EndRunMenu : MonoBehaviour
         if (coinsText != null)
             coinsText.text = player != null ? player.GetCoinAmount().ToString() : "0";
 
+        if (distanceText != null)
+            distanceText.text = ((int)MapManager.instance.TotalDistanceTravelled).ToString() + "M";
         if (endMenu != null)
             endMenu.SetActive(true);
         else
@@ -76,6 +83,7 @@ public class EndRunMenu : MonoBehaviour
     public void RestartRun()
     {
         Time.timeScale = 1f;
+        AudioManager.Instance.PlayMusicLoop("ChaseMusic");
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
@@ -135,6 +143,7 @@ public class EndRunMenu : MonoBehaviour
 
     public void LeaveToMainMenu()
     {
+        AudioManager.Instance.PlayMusicLoop("JazzMusic");
         ScreenFadeTransition.LoadSceneWithFade("MainMenu");
     }
 
